@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Five Sense Fun</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0B1526;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #game-shell {
+            position: relative;
+            /* Bingkai rasio 9:16 (portrait), otomatis menyesuaikan layar */
+            width: min(100vw, calc(100vh * 9 / 16));
+            height: min(100vh, calc(100vw * 16 / 9));
+            width: min(100vw, calc(100dvh * 9 / 16));
+            height: min(100dvh, calc(100vw * 16 / 9));
+            container-type: size;
+            flex: none;
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            background: linear-gradient(180deg, #2784E5 0%, #73C5FF 68%, #C3E8FF 100%);
+        }
+
+        #game-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+
+        .title-font {
+            font-family: 'Fredoka', cursive, sans-serif;
+            font-weight: 700;
+        }
+
+        .cartoon-heading {
+            font-family: 'Fredoka', cursive, sans-serif;
+            font-weight: 700;
+            color: #FBBF24;
+            text-shadow:
+                0 4px 0 #5C2B0C,
+                -2px -2px 0 #5C2B0C,
+                2px -2px 0 #5C2B0C,
+                -2px 2px 0 #5C2B0C,
+                2px 2px 0 #5C2B0C;
+        }
+
+        .btn-3d {
+            font-family: 'Fredoka', cursive, sans-serif;
+            font-weight: 700;
+            border: 4px solid #4A2107;
+            border-radius: 18px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.1s ease, filter 0.15s ease;
+            touch-action: manipulation;
+        }
+
+        .btn-3d:hover {
+            filter: brightness(1.06);
+            transform: translateY(-2px);
+        }
+
+        .btn-3d:active {
+            transform: translateY(3px);
+        }
+
+        .btn-green {
+            background: linear-gradient(180deg, #4ADE80 0%, #16A34A 65%, #15803D 100%);
+            color: #FFFFFF;
+            text-shadow: 0 2px 0 #14532D;
+            box-shadow: 0 6px 0 #14532D, 0 10px 20px rgba(0,0,0,0.25);
+        }
+        .btn-green:active { box-shadow: 0 2px 0 #14532D; }
+
+        .btn-gold {
+            background: linear-gradient(180deg, #FDE047 0%, #F59E0B 65%, #D97706 100%);
+            color: #451A03;
+            text-shadow: 0 1px 0 rgba(255,255,255,0.65);
+            box-shadow: 0 6px 0 #78350F, 0 10px 20px rgba(0,0,0,0.25);
+        }
+        .btn-gold:active { box-shadow: 0 2px 0 #78350F; }
+
+        .btn-blue {
+            background: linear-gradient(180deg, #60A5FA 0%, #2563EB 65%, #1D4ED8 100%);
+            color: #FFFFFF;
+            text-shadow: 0 2px 0 #1E3A8A;
+            box-shadow: 0 6px 0 #1E3A8A, 0 10px 20px rgba(0,0,0,0.25);
+        }
+        .btn-blue:active { box-shadow: 0 2px 0 #1E3A8A; }
+
+        .btn-red {
+            background: linear-gradient(180deg, #F87171 0%, #DC2626 65%, #B91C1C 100%);
+            color: #FFFFFF;
+            text-shadow: 0 2px 0 #7F1D1D;
+            box-shadow: 0 6px 0 #7F1D1D, 0 10px 20px rgba(0,0,0,0.25);
+        }
+        .btn-red:active { box-shadow: 0 2px 0 #7F1D1D; }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* HUD Bagian Atas */
+        #top-hud {
+            position: absolute;
+            top: 10px;
+            left: 14px;
+            right: 14px;
+            z-index: 20;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .hud-cluster {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .hud-pill {
+            background: linear-gradient(180deg, #A45A26 0%, #783C12 100%);
+            border: 3px solid #FBBF24;
+            border-radius: 999px;
+            padding: 5px 13px;
+            color: #FFFFFF;
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(13px, 1.8cqw, 17px);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 0 #451A03;
+        }
+
+        .hud-title-box {
+            background: linear-gradient(180deg, #B45309 0%, #78350F 100%);
+            border: 3px solid #FDE047;
+            border-radius: 22px;
+            padding: 5px 18px;
+            text-align: center;
+            box-shadow: 0 4px 0 #451A03;
+        }
+
+        .hud-title-main {
+            font-family: 'Fredoka', sans-serif;
+            color: #FDE047;
+            font-size: clamp(14px, 2cqw, 21px);
+            text-shadow: 0 2px 0 #451A03;
+            line-height: 1.1;
+        }
+
+        .hud-title-sub {
+            font-size: clamp(10px, 1.3cqw, 13px);
+            color: #FEF3C7;
+            font-weight: 800;
+        }
+
+        .hud-icon-btn {
+            width: clamp(38px, 4.6cqw, 44px);
+            height: clamp(38px, 4.6cqw, 44px);
+            border-radius: 13px;
+            background: linear-gradient(180deg, #FDE047 0%, #D97706 100%);
+            border: 3px solid #451A03;
+            color: #451A03;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #451A03;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hud-icon-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #451A03; }
+
+        /* Overlay Layar (Menu, Petunjuk, Kuis, Jeda, Hasil) */
+        .screen-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 30;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(2px);
+        }
+
+        #start-screen {
+            background: rgba(15, 23, 42, 0.22);
+            backdrop-filter: none;
+        }
+
+        .panel-card {
+            background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
+            border: 5px solid #8B4513;
+            border-radius: 28px;
+            padding: clamp(16px, 2.8cqw, 30px);
+            max-width: 760px;
+            width: 96%;
+            max-height: 92cqh;
+            overflow-y: auto;
+            box-shadow: 0 10px 0 #4A2107, 0 22px 45px rgba(0, 0, 0, 0.45);
+        }
+
+        .start-card {
+            text-align: center;
+        }
+
+        .badge-smp {
+            display: inline-block;
+            background: #EF4444;
+            color: #FFFFFF;
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(11px, 1.4cqw, 14px);
+            padding: 4px 14px;
+            border-radius: 999px;
+            border: 2px solid #7F1D1D;
+            margin-bottom: 8px;
+            box-shadow: 0 3px 0 #7F1D1D;
+        }
+
+        .start-title {
+            font-size: clamp(24px, 4.4cqw, 44px);
+            line-height: 1.12;
+            margin-bottom: 12px;
+        }
+
+        .start-hero-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin: 10px 0 18px;
+        }
+
+        .senses-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .sense-tag {
+            background: #FFFFFF;
+            border: 2px solid #D97706;
+            border-radius: 14px;
+            padding: 5px 11px;
+            font-weight: 800;
+            font-size: clamp(12px, 1.4cqw, 14px);
+            color: #78350F;
+            box-shadow: 0 3px 0 #B45309;
+        }
+
+        .start-actions {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .start-actions .btn-3d {
+            padding: 13px 26px;
+            font-size: clamp(16px, 2cqw, 21px);
+        }
+
+        .panel-header {
+            background: linear-gradient(180deg, #B45309 0%, #78350F 100%);
+            color: #FDE047;
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(18px, 2.5cqw, 25px);
+            text-align: center;
+            padding: 9px 18px;
+            border-radius: 16px;
+            border: 3px solid #FBBF24;
+            margin-bottom: 14px;
+            text-shadow: 0 2px 0 #451A03;
+        }
+
+        /* Daftar Petunjuk */
+        .rules-grid {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .rules-grid li {
+            background: #FFFFFF;
+            border: 2px solid #F59E0B;
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: clamp(13px, 1.5cqw, 14px);
+            font-weight: 700;
+            color: #3F1D07;
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            line-height: 1.35;
+        }
+
+        .rule-badge {
+            background: #D97706;
+            color: #FFFFFF;
+            font-family: 'Fredoka', sans-serif;
+            min-width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        /* Modal Kuis */
+        .quiz-top-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .quiz-pill-sense {
+            background: #DBEAFE;
+            color: #1E3A8A;
+            border: 2px solid #3B82F6;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .quiz-pill-num {
+            background: #FEF3C7;
+            color: #92400E;
+            border: 2px solid #F59E0B;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .quiz-q-box {
+            background: #FFFFFF;
+            border: 3px solid #D97706;
+            border-radius: 16px;
+            padding: 14px 16px;
+            font-size: clamp(15px, 2cqw, 19px);
+            font-weight: 800;
+            color: #1E293B;
+            line-height: 1.4;
+            margin-bottom: 14px;
+        }
+
+        .quiz-opts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 10px;
+        }
+
+        .opt-btn {
+            background: #FFFFFF;
+            border: 3px solid #94A3B8;
+            border-radius: 15px;
+            padding: 11px 13px;
+            text-align: left;
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(14px, 1.7cqw, 16px);
+            font-weight: 800;
+            color: #1E293B;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 0 #CBD5E1;
+            transition: transform 0.1s ease, background 0.12s ease;
+        }
+
+        .opt-btn:hover:not(:disabled) {
+            background: #FEF9C3;
+            border-color: #F59E0B;
+            box-shadow: 0 4px 0 #D97706;
+            transform: translateY(-2px);
+        }
+
+        .opt-btn:disabled {
+            cursor: default;
+        }
+
+        .opt-key {
+            background: #2563EB;
+            color: #FFFFFF;
+            font-family: 'Fredoka', sans-serif;
+            min-width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .opt-btn.opt-correct {
+            background: #DCFCE7 !important;
+            border-color: #16A34A !important;
+            box-shadow: 0 4px 0 #15803D !important;
+            color: #14532D !important;
+        }
+        .opt-btn.opt-correct .opt-key { background: #16A34A; }
+
+        .opt-btn.opt-wrong {
+            background: #FEE2E2 !important;
+            border-color: #DC2626 !important;
+            box-shadow: 0 4px 0 #B91C1C !important;
+            color: #7F1D1D !important;
+        }
+        .opt-btn.opt-wrong .opt-key { background: #DC2626; }
+
+        .feedback-card {
+            margin-top: 12px;
+            border-radius: 16px;
+            padding: 12px 15px;
+        }
+
+        .feedback-ok {
+            background: #DCFCE7;
+            border: 3px solid #16A34A;
+            color: #14532D;
+        }
+
+        .feedback-no {
+            background: #FEE2E2;
+            border: 3px solid #DC2626;
+            color: #7F1D1D;
+        }
+
+        .feedback-heading {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(16px, 2cqw, 20px);
+            margin-bottom: 4px;
+        }
+
+        .feedback-body {
+            font-size: clamp(13px, 1.5cqw, 15px);
+            font-weight: 700;
+            line-height: 1.38;
+        }
+
+        /* Hasil Akhir */
+        .category-box {
+            background: linear-gradient(135deg, #FEF08A 0%, #FDE047 100%);
+            border: 3px solid #CA8A04;
+            border-radius: 18px;
+            padding: 10px 16px;
+            text-align: center;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 0 #A16207;
+        }
+
+        .category-title {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(19px, 2.8cqw, 28px);
+            color: #9A3412;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat-box {
+            background: #FFFFFF;
+            border: 3px solid #F59E0B;
+            border-radius: 15px;
+            padding: 9px;
+            text-align: center;
+            box-shadow: 0 3px 0 #D97706;
+        }
+
+        .stat-name {
+            font-size: 11px;
+            font-weight: 800;
+            color: #78350F;
+        }
+
+        .stat-num {
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(19px, 2.7cqw, 26px);
+            color: #B45309;
+            margin-top: 2px;
+        }
+
+        .review-scroll {
+            max-height: 46cqh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .review-card {
+            background: #FFFFFF;
+            border-radius: 13px;
+            padding: 9px 12px;
+            border-left: 6px solid #16A34A;
+            border-top: 1px solid #E2E8F0;
+            border-right: 1px solid #E2E8F0;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 13px;
+        }
+        .review-card.wrong-item { border-left-color: #DC2626; }
+
+        /* Tombol Navigasi Layar (HP & Laptop) */
+        #touch-pad {
+            position: absolute;
+            bottom: 14px;
+            left: 18px;
+            right: 18px;
+            z-index: 22;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+        }
+
+        .move-btns {
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+        }
+
+        .pad-circle {
+            width: clamp(56px, 10cqw, 72px);
+            height: clamp(56px, 10cqw, 72px);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.42);
+            border: 3px solid #FFFFFF;
+            color: #0F172A;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            cursor: pointer;
+            pointer-events: auto;
+            box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+        }
+
+        .pad-circle:active, .pad-circle.is-down {
+            background: rgba(253, 224, 71, 0.85);
+            border-color: #B45309;
+            transform: scale(0.93);
+        }
+
+        .pad-jump {
+            width: clamp(64px, 11.5cqw, 80px);
+            height: clamp(64px, 11.5cqw, 80px);
+            background: rgba(251, 191, 36, 0.55);
+            flex-direction: column;
+            font-size: 14px;
+            line-height: 1.05;
+        }
+
+        .pad-action {
+            width: clamp(68px, 12cqw, 86px);
+            height: clamp(54px, 9.5cqw, 66px);
+            border-radius: 18px;
+            background: rgba(74, 222, 128, 0.88);
+            border-color: #14532D;
+            color: #052E16;
+            font-size: 12px;
+            line-height: 1.1;
+            flex-direction: column;
+        }
+
+        #toast-banner {
+            position: absolute;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            background: #1E293B;
+            color: #FDE047;
+            border: 3px solid #FBBF24;
+            border-radius: 999px;
+            padding: 7px 18px;
+            font-family: 'Fredoka', sans-serif;
+            font-size: clamp(13px, 1.7cqw, 16px);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+            pointer-events: none;
+            max-width: 92%;
+            text-align: center;
+        }
+
+        #rescue-bar {
+            position: absolute;
+            bottom: 94px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 24;
+            pointer-events: auto;
+        }
+
+        /* ===== Tata letak portrait 9:16 ===== */
+        #top-hud {
+            flex-wrap: wrap;
+            justify-content: space-between;
+            row-gap: 6px;
+            top: 8px;
+            left: 10px;
+            right: 10px;
+        }
+        #top-hud .hud-title-box { order: 3; flex: 1 0 100%; padding: 4px 12px; }
+        .hud-pill { padding: 4px 10px; font-size: 14px; }
+        .hud-title-main { font-size: 17px; }
+        .hud-title-sub { font-size: 11px; }
+        .hud-icon-btn { width: 40px; height: 40px; }
+        #toast-banner { top: 112px; font-size: 14px; }
+        #touch-pad { bottom: 22px; left: 14px; right: 14px; }
+        #rescue-bar { bottom: 118px; }
+        .panel-card { width: 94%; max-height: 90%; }
+        .review-scroll { max-height: 42%; }
+        .pad-jump { width: 78px; height: 78px; font-size: 12px; }
+        .pad-jump span:first-child { font-size: 20px !important; }
+
+        /* ===== Animasi ceria untuk anak ===== */
+        @keyframes popIn { 0%{transform:scale(.8);opacity:0} 70%{transform:scale(1.04)} 100%{transform:scale(1);opacity:1} }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-7px)} 40%,80%{transform:translateX(7px)} }
+        @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+        @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+        .panel-card { animation: popIn .35s ease-out; }
+        .opt-btn.opt-wrong { animation: shake .4s; }
+        .opt-btn.opt-correct { animation: pulse .5s 2; }
+        .start-hero-box { animation: floaty 2.6s ease-in-out infinite; }
+        .senses-row > * { animation: floaty 2.2s ease-in-out infinite; }
+        .senses-row > *:nth-child(2n) { animation-delay: .35s; }
+        .senses-row > *:nth-child(3n) { animation-delay: .7s; }
+        #btn-start { animation: pulse 1.4s ease-in-out infinite; }
+        #res-stars { font-size: 38px; text-align: center; letter-spacing: 4px; animation: pulse 1.2s ease-in-out infinite; }
+    </style>
+</head>
+<body>
+<div id="game-shell">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD Atas Saat Bermain -->
+    <div id="top-hud" class="hidden">
+        <div class="hud-cluster">
+            <div class="hud-pill" title="Soal Selesai">
+                <span>📋</span>
+                <span id="hud-progress">0/15</span>
+            </div>
+            <div class="hud-pill" title="Koin">
+                <span>🪙</span>
+                <span>× <span id="hud-coins">0</span></span>
+            </div>
+            <div class="hud-pill" title="Poin">
+                <span>⭐</span>
+                <span id="hud-score">0</span>
+            </div>
+        </div>
+
+        <div class="hud-title-box">
+            <div class="hud-title-main">Sistem Panca Indra</div>
+            <div class="hud-title-sub" id="hud-zone-text">Area 1: Indra Penglihatan (Mata)</div>
+        </div>
+
+        <div class="hud-cluster">
+            <button type="button" class="hud-icon-btn" id="btn-mute" title="Suara">🔊</button>
+            <button type="button" class="hud-icon-btn" id="btn-pause" title="Jeda">||</button>
+        </div>
+    </div>
+
+    <div id="toast-banner" class="hidden"></div>
+
+    <!-- Tombol Bantu Menuju Balok (?) yang Belum Terjawab -->
+    <div id="rescue-bar" class="hidden">
+        <button type="button" class="btn-3d btn-gold" id="btn-seek-unanswered" style="padding: 8px 16px; font-size: 13px;">
+            🧭 KE BALOK (?) TERSISA
+        </button>
+    </div>
+
+    <!-- Kontrol Navigasi Layar -->
+    <div id="touch-pad" class="hidden">
+        <div class="move-btns">
+            <button type="button" class="pad-circle" id="pad-left" aria-label="Gerak Kiri">◀</button>
+            <button type="button" class="pad-circle" id="pad-right" aria-label="Gerak Kanan">▶</button>
+        </div>
+        <div style="display:flex; gap:10px; align-items:flex-end; pointer-events:auto;">
+            <button type="button" class="pad-circle pad-action hidden" id="pad-open" aria-label="Buka Soal">
+                <span>❓</span>
+                <span>BUKA</span>
+            </button>
+            <button type="button" class="pad-circle pad-jump" id="pad-jump" aria-label="Lompat">
+                <span style="font-size:22px;">▲</span>
+                <span>LOMPAT</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Halaman Awal -->
+    <div id="start-screen" class="screen-overlay">
+        <div class="panel-card start-card">
+            <div class="badge-smp">GAME EDUKASI IPA • SD &amp; SMP</div>
+            <h1 class="cartoon-heading start-title">PETUALANGAN SISTEM<br>PANCA INDRA</h1>
+
+            <div class="start-hero-box">
+                <svg viewBox="0 0 110 128" width="90" height="106" aria-hidden="true">
+                    <ellipse cx="55" cy="120" rx="26" ry="6" fill="rgba(0,0,0,0.2)"/>
+                    <rect x="35" y="106" width="17" height="10" rx="5" fill="#FFF" stroke="#1E293B" stroke-width="2.5"/>
+                    <rect x="58" y="106" width="17" height="10" rx="5" fill="#FFF" stroke="#1E293B" stroke-width="2.5"/>
+                    <path d="M38 74 L72 74 L77 108 L33 108 Z" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
+                    <path d="M36 48 L74 48 L75 75 L35 75 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+                    <path d="M36 50 L24 66 L30 71 L40 58" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+                    <circle cx="27" cy="69" r="4.8" fill="#FDE2C4" stroke="#1E293B" stroke-width="2"/>
+                    <path d="M74 50 L87 64 L81 69 L70 58" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.5"/>
+                    <circle cx="85" cy="67" r="4.8" fill="#FDE2C4" stroke="#1E293B" stroke-width="2"/>
+                    <circle cx="62" cy="59" r="4.2" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"/>
+                    <path d="M31 32 C31 11, 79 11, 79 32 C79 51, 70 61, 55 61 C40 61, 31 51, 31 32 Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2.5"/>
+                    <ellipse cx="55" cy="33" rx="15.5" ry="16.5" fill="#FDE2C4"/>
+                    <circle cx="49" cy="32" r="2.7" fill="#1E293B"/>
+                    <circle cx="61" cy="32" r="2.7" fill="#1E293B"/>
+                    <circle cx="49.8" cy="31.2" r="0.9" fill="#FFF"/>
+                    <circle cx="61.8" cy="31.2" r="0.9" fill="#FFF"/>
+                    <ellipse cx="44" cy="36" rx="2.8" ry="1.6" fill="#FCA5A5" opacity="0.75"/>
+                    <ellipse cx="66" cy="36" rx="2.8" ry="1.6" fill="#FCA5A5" opacity="0.75"/>
+                    <path d="M51 39 Q55 43 59 39" stroke="#B91C1C" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                </svg>
+
+                <div style="text-align: left; max-width: 470px;">
+                    <p style="font-size: clamp(13px, 1.6cqw, 15px); font-weight: 700; color: #451A03; line-height: 1.4;">
+                        Jelajahi 5 area petualangan panca indra manusia! Sentuh, lompati, atau klik balok tanda tanya <b>(?)</b> untuk menjawab <b>15 soal</b> dan capai kastil <b>FINISH</b>.
+                    </p>
+                    <div class="senses-row">
+                        <span class="sense-tag">👁️ Mata</span>
+                        <span class="sense-tag">👂 Telinga</span>
+                        <span class="sense-tag">👃 Hidung</span>
+                        <span class="sense-tag">👅 Lidah</span>
+                        <span class="sense-tag">✋ Kulit</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="start-actions">
+                <button type="button" class="btn-3d btn-green" id="btn-start">▶ MULAI BERMAIN</button>
+                <button type="button" class="btn-3d btn-gold" id="btn-rules">📖 PETUNJUK PERMAINAN</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Petunjuk Permainan -->
+    <div id="rules-screen" class="screen-overlay hidden">
+        <div class="panel-card">
+            <div class="panel-header">📖 PETUNJUK PERMAINAN</div>
+            <ul class="rules-grid">
+                <li><span class="rule-badge">1</span><span>Klik tombol <b>MULAI BERMAIN</b> untuk memulai petualangan.</span></li>
+                <li><span class="rule-badge">2</span><span>Gerakkan karakter menggunakan <b>Tombol Panah (◀ ▶)</b> atau tombol navigasi di layar.</span></li>
+                <li><span class="rule-badge">3</span><span>Tekan tombol <b>LOMPAT (▲ / Spasi)</b> untuk melewati rintangan.</span></li>
+                <li><span class="rule-badge">4</span><span>Sentuh, lompati, atau klik balok tanda tanya <b>(?)</b> untuk membuka soal.</span></li>
+                <li><span class="rule-badge">5</span><span>Jawab soal dengan memilih salah satu jawaban <b>A, B, C, atau D</b>.</span></li>
+                <li><span class="rule-badge">6</span><span>Jawaban benar mendapatkan <b>10 poin</b> dan <b>1 koin</b>.</span></li>
+                <li><span class="rule-badge">7</span><span>Jawaban salah tidak mendapatkan poin dan disertai penjelasan singkat.</span></li>
+                <li><span class="rule-badge">8</span><span>Selesaikan seluruh 15 soal untuk mencapai garis <b>FINISH</b>.</span></li>
+            </ul>
+            <div style="text-align: center;">
+                <button type="button" class="btn-3d btn-green" id="btn-close-rules" style="padding: 11px 28px; font-size: 17px;">✔ TUTUP PETUNJUK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Kuis -->
+    <div id="quiz-screen" class="screen-overlay hidden">
+        <div class="panel-card">
+            <div class="quiz-top-meta">
+                <span class="quiz-pill-sense" id="quiz-sense-label">👁️ INDRA PENGLIHATAN (MATA)</span>
+                <span class="quiz-pill-num" id="quiz-num-label">SOAL 1 / 15</span>
+            </div>
+            <div class="quiz-q-box" id="quiz-question">Pertanyaan...</div>
+            <div class="quiz-opts" id="quiz-options"></div>
+            <div id="quiz-feedback" class="feedback-card hidden">
+                <div class="feedback-heading" id="feedback-title"></div>
+                <div class="feedback-body" id="feedback-text"></div>
+                <div style="text-align: right; margin-top: 10px;">
+                    <button type="button" class="btn-3d btn-blue" id="btn-next-after-quiz" style="padding: 9px 22px; font-size: 15px;">LANJUTKAN ▶</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Jeda -->
+    <div id="pause-screen" class="screen-overlay hidden">
+        <div class="panel-card" style="max-width: 420px; text-align: center;">
+            <div class="panel-header">⏸ PERMAINAN DIJEDA</div>
+            <p style="font-weight: 800; color: #451A03; margin-bottom: 16px; font-size: 15px;">
+                Soal terjawab: <span id="pause-prog">0/15</span> • Skor: <span id="pause-pts">0</span>
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button type="button" class="btn-3d btn-green" id="btn-resume" style="padding: 11px; font-size: 17px;">▶ LANJUTKAN</button>
+                <button type="button" class="btn-3d btn-gold" id="btn-pause-rules" style="padding: 11px; font-size: 17px;">📖 PETUNJUK PERMAINAN</button>
+                <button type="button" class="btn-3d btn-blue" id="btn-pause-restart" style="padding: 11px; font-size: 17px;">🔄 MAIN LAGI</button>
+                <button type="button" class="btn-3d btn-red" id="btn-pause-menu" style="padding: 11px; font-size: 17px;">🏠 KEMBALI KE MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Halaman Hasil Akhir -->
+    <div id="result-screen" class="screen-overlay hidden">
+        <div class="panel-card">
+            <div class="panel-header">🏆 HASIL PETUALANGAN PANCA INDRA 🏆</div>
+            <div id="result-summary">
+                <div class="category-box">
+                    <div style="font-size: 12px; font-weight: 800; color: #854D0E;">KATEGORI PENCAPAIAN:</div>
+                    <div id="res-stars"></div>
+                    <div class="category-title" id="res-category">LUAR BIASA!</div>
+                </div>
+                <div class="stats-row">
+                    <div class="stat-box">
+                        <div class="stat-name">TOTAL SKOR</div>
+                        <div class="stat-num" id="res-score">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-name">JAWABAN BENAR</div>
+                        <div class="stat-num" style="color: #16A34A;" id="res-correct">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-name">JAWABAN SALAH</div>
+                        <div class="stat-num" style="color: #DC2626;" id="res-wrong">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-name">TOTAL KOIN</div>
+                        <div class="stat-num" style="color: #D97706;" id="res-coins">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-name">PERSENTASE NILAI</div>
+                        <div class="stat-num" style="color: #2563EB;" id="res-percent">0%</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                    <button type="button" class="btn-3d btn-gold" id="btn-show-review" style="padding: 11px 18px; font-size: 15px;">📊 LIHAT HASIL</button>
+                    <button type="button" class="btn-3d btn-green" id="btn-play-again" style="padding: 11px 20px; font-size: 15px;">🔄 MAIN LAGI</button>
+                    <button type="button" class="btn-3d btn-blue" id="btn-go-menu" style="padding: 11px 18px; font-size: 15px;">🏠 KEMBALI KE MENU</button>
+                </div>
+            </div>
+
+            <div id="result-review" class="hidden">
+                <h3 style="font-family: 'Fredoka', sans-serif; color: #78350F; margin-bottom: 8px; font-size: 17px;">
+                    📋 Pembahasan 15 Soal Sistem Panca Indra
+                </h3>
+                <div class="review-scroll" id="review-list"></div>
+                <div style="text-align: center;">
+                    <button type="button" class="btn-3d btn-blue" id="btn-back-summary" style="padding: 9px 22px; font-size: 15px;">◀ KEMBALI KE RINGKASAN</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+    // 15 Soal Pilihan Ganda (3 soal per indra)
+    const QUESTIONS = [
+        // Indra Penglihatan (Mata)
+        {
+            id: 1, sense: 'eye', senseLabel: '👁️ INDRA PENGLIHATAN (MATA)', icon: '👁️',
+            q: 'Organ tubuh yang berfungsi untuk melihat adalah ….',
+            options: ['A. Telinga', 'B. Mata', 'C. Hidung', 'D. Kulit'],
+            answer: 1,
+            explain: 'Mata memiliki fotoreseptor pada retina untuk menangkap rangsangan cahaya.'
+        },
+        {
+            id: 2, sense: 'eye', senseLabel: '👁️ INDRA PENGLIHATAN (MATA)', icon: '👁️',
+            q: 'Bagian mata yang berfungsi mengatur besar kecilnya lubang masuk cahaya adalah ….',
+            options: ['A. Pupil', 'B. Kornea', 'C. Sklera', 'D. Saraf optik'],
+            answer: 0,
+            explain: 'Pupil dikendalikan oleh otot iris untuk mengatur jumlah cahaya yang masuk ke mata.'
+        },
+        {
+            id: 3, sense: 'eye', senseLabel: '👁️ INDRA PENGLIHATAN (MATA)', icon: '👁️',
+            q: 'Tempat terbentuknya bayangan benda yang peka terhadap cahaya pada mata adalah ….',
+            options: ['A. Lensa mata', 'B. Koroid', 'C. Retina', 'D. Kelopak mata'],
+            answer: 2,
+            explain: 'Retina (selaput jala) mengandung sel batang dan sel kerucut untuk menerima bayangan cahaya.'
+        },
+
+        // Indra Pendengaran (Telinga)
+        {
+            id: 4, sense: 'ear', senseLabel: '👂 INDRA PENDENGARAN (TELINGA)', icon: '👂',
+            q: 'Bagian telinga yang berfungsi menangkap getaran suara adalah ….',
+            options: ['A. Daun telinga', 'B. Gendang telinga', 'C. Koklea', 'D. Saluran Eustachius'],
+            answer: 0,
+            explain: 'Daun telinga menangkap dan mengarahkan gelombang getaran suara masuk ke liang telinga.'
+        },
+        {
+            id: 5, sense: 'ear', senseLabel: '👂 INDRA PENDENGARAN (TELINGA)', icon: '👂',
+            q: 'Bagian telinga dalam berbentuk seperti rumah siput yang berisi reseptor pendengaran adalah ….',
+            options: ['A. Tulang sanggurdi', 'B. Koklea', 'C. Daun telinga', 'D. Kanalis semisirkularis'],
+            answer: 1,
+            explain: 'Koklea (rumah siput) mengubah getaran suara menjadi impuls saraf pendengaran.'
+        },
+        {
+            id: 6, sense: 'ear', senseLabel: '👂 INDRA PENDENGARAN (TELINGA)', icon: '👂',
+            q: 'Saluran yang menghubungkan telinga tengah dengan rongga mulut/faring untuk menyeimbangkan tekanan udara disebut ….',
+            options: ['A. Saluran Eustachius', 'B. Liang telinga', 'C. Rumah siput', 'D. Saraf auditori'],
+            answer: 0,
+            explain: 'Saluran Eustachius menjaga tekanan udara di kedua sisi gendang telinga agar tetap seimbang.'
+        },
+
+        // Indra Penciuman (Hidung)
+        {
+            id: 7, sense: 'nose', senseLabel: '👃 INDRA PENCIUMAN (HIDUNG)', icon: '👃',
+            q: 'Reseptor yang berfungsi menerima rangsangan bau terdapat pada ….',
+            options: ['A. Retina', 'B. Lidah', 'C. Epitel olfaktori', 'D. Kulit'],
+            answer: 2,
+            explain: 'Epitel olfaktori di bagian atas rongga hidung memiliki sel saraf pembau untuk mendeteksi bau.'
+        },
+        {
+            id: 8, sense: 'nose', senseLabel: '👃 INDRA PENCIUMAN (HIDUNG)', icon: '👃',
+            q: 'Agar zat bau dapat merangsang saraf pembau, partikel bau harus larut dalam ….',
+            options: ['A. Lendir hidung', 'B. Keringat', 'C. Air mata', 'D. Darah'],
+            answer: 0,
+            explain: 'Zat kimia bau larut dalam lapisan lendir (mukus) pada epitel olfaktori sebelum merangsang reseptor.'
+        },
+        {
+            id: 9, sense: 'nose', senseLabel: '👃 INDRA PENCIUMAN (HIDUNG)', icon: '👃',
+            q: 'Saraf yang meneruskan rangsangan bau dari hidung menuju otak adalah ….',
+            options: ['A. Saraf optik', 'B. Saraf olfaktori', 'C. Saraf pengecap', 'D. Saraf motorik'],
+            answer: 1,
+            explain: 'Saraf olfaktori membawa impuls bau dari rongga hidung menuju pusat penciuman di otak.'
+        },
+
+        // Indra Pengecap (Lidah)
+        {
+            id: 10, sense: 'tongue', senseLabel: '👅 INDRA PENGECAP (LIDAH)', icon: '👅',
+            q: 'Organ yang memiliki kuncup pengecap untuk mengenali rasa adalah ….',
+            options: ['A. Hidung', 'B. Lidah', 'C. Mata', 'D. Telinga'],
+            answer: 1,
+            explain: 'Lidah memiliki kuncup pengecap (taste buds) yang peka terhadap zat kimia pada makanan/minuman.'
+        },
+        {
+            id: 11, sense: 'tongue', senseLabel: '👅 INDRA PENGECAP (LIDAH)', icon: '👅',
+            q: 'Bintil-bintil kecil pada permukaan lidah yang menjadi tempat kuncup pengecap disebut ….',
+            options: ['A. Papila', 'B. Kornea', 'C. Epidermis', 'D. Koklea'],
+            answer: 0,
+            explain: 'Papila adalah tonjolan kecil pada permukaan lidah yang mengandung kuncup pengecap.'
+        },
+        {
+            id: 12, sense: 'tongue', senseLabel: '👅 INDRA PENGECAP (LIDAH)', icon: '👅',
+            q: 'Kelompok rasa dasar yang dapat dikenali oleh indra pengecap manusia adalah ….',
+            options: [
+                'A. Manis, asin, asam, pahit, dan gurih (umami)',
+                'B. Manis, pedas, hangat, dingin, dan sepat',
+                'C. Asin, pahit, kesat, manis, dan pedas',
+                'D. Gurih, pedas, asam, tawar, dan asin'
+            ],
+            answer: 0,
+            explain: 'Rasa dasar utama pada lidah adalah manis, asin, asam, pahit, dan umami (gurih).'
+        },
+
+        // Indra Peraba (Kulit)
+        {
+            id: 13, sense: 'skin', senseLabel: '✋ INDRA PERABA (KULIT)', icon: '✋',
+            q: 'Bagian tubuh yang memiliki reseptor untuk merasakan sentuhan, suhu, dan tekanan adalah ….',
+            options: ['A. Kulit', 'B. Mata', 'C. Telinga', 'D. Hidung'],
+            answer: 0,
+            explain: 'Kulit merupakan organ indra peraba yang memiliki ujung saraf penerima sentuhan, tekanan, suhu, dan nyeri.'
+        },
+        {
+            id: 14, sense: 'skin', senseLabel: '✋ INDRA PERABA (KULIT)', icon: '✋',
+            q: 'Lapisan kulit yang banyak mengandung ujung saraf peraba, pembuluh darah, dan kelenjar keringat adalah ….',
+            options: ['A. Epidermis', 'B. Dermis', 'C. Email', 'D. Retina'],
+            answer: 1,
+            explain: 'Dermis berada di bawah epidermis dan mengandung reseptor saraf peraba serta kelenjar kulit.'
+        },
+        {
+            id: 15, sense: 'skin', senseLabel: '✋ INDRA PERABA (KULIT)', icon: '✋',
+            q: 'Ketika menyentuh es batu, reseptor pada kulit mendeteksi rangsangan berupa ….',
+            options: ['A. Suhu dingin', 'B. Gelombang bunyi', 'C. Cahaya terang', 'D. Rasa manis'],
+            answer: 0,
+            explain: 'Reseptor suhu pada kulit mendeteksi perubahan suhu dingin dan meneruskannya ke otak.'
+        }
+    ];
+
+    const AREAS = [
+        { name: 'Area 1: Indra Penglihatan (Mata)', sense: 'eye' },
+        { name: 'Area 2: Indra Pendengaran (Telinga)', sense: 'ear' },
+        { name: 'Area 3: Indra Penciuman (Hidung)', sense: 'nose' },
+        { name: 'Area 4: Indra Pengecap (Lidah)', sense: 'tongue' },
+        { name: 'Area 5: Indra Peraba (Kulit)', sense: 'skin' }
+    ];
+
+    // Synthesizer Suara Aman (Web Audio API)
+    const sound = {
+        muted: false,
+        ctx: null,
+        ensureCtx() {
+            if (this.muted) return null;
+            try {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+                return this.ctx;
+            } catch (_) {
+                return null;
+            }
+        },
+        tone(freq, type, dur, delay = 0, gainVal = 0.16) {
+            const ctx = this.ensureCtx();
+            if (!ctx) return;
+            try {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const t0 = ctx.currentTime + delay;
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, t0);
+                gain.gain.setValueAtTime(gainVal, t0);
+                gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t0);
+                osc.stop(t0 + dur);
+            } catch (_) {}
+        },
+        jump() {
+            const ctx = this.ensureCtx();
+            if (!ctx) return;
+            try {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                const t0 = ctx.currentTime;
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(240, t0);
+                osc.frequency.exponentialRampToValueAtTime(560, t0 + 0.16);
+                gain.gain.setValueAtTime(0.1, t0);
+                gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.16);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t0);
+                osc.stop(t0 + 0.16);
+            } catch (_) {}
+        },
+        coin() {
+            this.tone(988, 'sine', 0.09, 0, 0.18);
+            this.tone(1319, 'sine', 0.22, 0.07, 0.18);
+        },
+        hitBlock() {
+            this.tone(440, 'triangle', 0.08, 0, 0.18);
+            this.tone(660, 'triangle', 0.12, 0.06, 0.18);
+        },
+        correct() {
+            this.tone(523.25, 'triangle', 0.11, 0, 0.2);
+            this.tone(659.25, 'triangle', 0.11, 0.09, 0.2);
+            this.tone(783.99, 'triangle', 0.11, 0.18, 0.2);
+            this.tone(1046.5, 'triangle', 0.3, 0.27, 0.22);
+        },
+        wrong() {
+            this.tone(290, 'sawtooth', 0.16, 0, 0.14);
+            this.tone(220, 'sawtooth', 0.24, 0.14, 0.14);
+        },
+        win() {
+            const seq = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+            const tms = [0, 0.12, 0.24, 0.36, 0.52, 0.66];
+            seq.forEach((f, i) => this.tone(f, 'triangle', 0.18, tms[i], 0.22));
+        }
+    };
+
+    // Referensi Elemen DOM
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    const topHud = document.getElementById('top-hud');
+    const touchPad = document.getElementById('touch-pad');
+    const toastBanner = document.getElementById('toast-banner');
+    const rescueBar = document.getElementById('rescue-bar');
+    const padOpen = document.getElementById('pad-open');
+
+    const startScreen = document.getElementById('start-screen');
+    const rulesScreen = document.getElementById('rules-screen');
+    const quizScreen = document.getElementById('quiz-screen');
+    const pauseScreen = document.getElementById('pause-screen');
+    const resultScreen = document.getElementById('result-screen');
+
+    const gameShell = document.getElementById('game-shell');
+    let viewW = 405;
+    let viewH = 720;
+    let viewScale = 1;
+
+    function fitCanvas() {
+        const shellW = gameShell.clientWidth || 405;
+        const shellH = gameShell.clientHeight || 720;
+        // Skala dunia: pada layar sempit, tampilkan area dunia lebih luas
+        viewScale = Math.min(1, shellW / 520);
+        viewW = shellW / viewScale;
+        viewH = shellH / viewScale;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(shellW * dpr);
+        canvas.height = Math.floor(shellH * dpr);
+        ctx.setTransform(dpr * viewScale, 0, 0, dpr * viewScale, 0, 0);
+    }
+
+    window.addEventListener('resize', fitCanvas);
+    fitCanvas();
+
+    // State Permainan
+    let mode = 'MENU'; // MENU | PLAYING | QUIZ | PAUSED | WIN
+    let score = 0;
+    let coins = 0;
+    let correctTotal = 0;
+    let wrongTotal = 0;
+    let historyLog = [];
+    let currentBlock = null;
+    let cameraX = 0;
+    let tick = 0;
+    let worldEndX = 6800;
+    let nearbyBlock = null;
+    let streak = 0;
+    const PRAISE = ['HEBAT! JAWABANMU BENAR! 🎉', 'KEREN SEKALI! 🌟', 'PINTAR! TEPAT SEKALI! 👏', 'MANTAP! KAMU JAGO! 🚀', 'WOW, BENAR! 🥳'];
+
+    const input = { left: false, right: false, jump: false, jumpBuffer: 0 };
+
+    const player = {
+        x: 110,
+        y: 300,
+        w: 44,
+        h: 66,
+        vx: 0,
+        vy: 0,
+        speed: 5.8,
+        jumpVel: -16.4,
+        onGround: false,
+        coyoteTimer: 0,
+        dir: 1,
+        stepAnim: 0,
+        safeX: 110,
+        safeY: 300
+    };
+
+    const GRAVITY = 0.54;
+    let platforms = [];
+    let blocks = [];
+    let groundCoins = [];
+    let clouds = [];
+    let hills = [];
+    let areaMarkers = [];
+    let particles = [];
+    let confetti = [];
+    let castle = { x: 0, y: 0, w: 210, h: 250 };
+
+    function groundBaseline() {
+        return Math.max(410, viewH - 122);
+    }
+
+    function buildLevel() {
+        platforms = [];
+        blocks = [];
+        groundCoins = [];
+        areaMarkers = [];
+        particles = [];
+        confetti = [];
+
+        const baseY = groundBaseline();
+        const soilH = 260;
+
+        player.x = 110;
+        player.y = baseY - player.h - 4;
+        player.vx = 0;
+        player.vy = 0;
+        player.onGround = false;
+        player.dir = 1;
+        player.stepAnim = 0;
+        player.coyoteTimer = 0;
+        player.safeX = 110;
+        player.safeY = player.y;
+        cameraX = 0;
+        nearbyBlock = null;
+        rescueBar.classList.add('hidden');
+        padOpen.classList.add('hidden');
+
+        clouds = [];
+        for (let i = 0; i < 24; i++) {
+            clouds.push({
+                x: i * 310 + (i % 3) * 60,
+                y: 55 + (i % 4) * 36,
+                scale: 0.72 + (i % 3) * 0.22,
+                parallax: 0.18 + (i % 3) * 0.05
+            });
+        }
+
+        hills = [];
+        for (let i = 0; i < 22; i++) {
+            hills.push({
+                x: i * 330,
+                w: 150 + (i % 3) * 55,
+                h: 110 + (i % 4) * 35,
+                color: i % 2 === 0 ? '#59C666' : '#43B151'
+            });
+        }
+
+        // Landasan awal
+        platforms.push({ x: -80, y: baseY, w: 520, h: soilH, kind: 'ground' });
+
+        let cursorX = 440;
+        let qIdx = 0;
+
+        // 5 Area Petualangan (masing-masing 3 soal = 15 soal)
+        for (let a = 0; a < AREAS.length; a++) {
+            const area = AREAS[a];
+            areaMarkers.push({
+                x: cursorX + 24,
+                y: baseY,
+                label: `AREA ${a + 1}`,
+                sub: area.name.split(': ')[1]
+            });
+
+            for (let s = 0; s < 3; s++) {
+                const liftY = (s === 1) ? -28 : (s === 2 ? -14 : 0);
+                const curGroundY = baseY + liftY;
+                const segW = 390;
+
+                platforms.push({
+                    x: cursorX,
+                    y: curGroundY,
+                    w: segW,
+                    h: soilH + 80,
+                    kind: 'ground'
+                });
+
+                // Balok tanda tanya ditempatkan rendah (88px di atas tanah) agar mudah disentuh & dilompati
+                const bSize = 48;
+                const bX = cursorX + 175;
+                const bY = curGroundY - 96;
+
+                // Bata samping sebagai pijakan/hiasan
+                platforms.push({ x: bX - bSize, y: bY, w: bSize, h: bSize, kind: 'brick' });
+                platforms.push({ x: bX + bSize, y: bY, w: bSize, h: bSize, kind: 'brick' });
+
+                blocks.push({
+                    x: bX,
+                    y: bY,
+                    w: bSize,
+                    h: bSize,
+                    qData: QUESTIONS[qIdx],
+                    answered: false,
+                    bounceY: 0
+                });
+
+                groundCoins.push({
+                    x: cursorX + 85,
+                    y: curGroundY - 46,
+                    r: 13,
+                    taken: false,
+                    phase: qIdx * 0.7
+                });
+
+                if (s < 2) {
+                    // Celah lompat lebar & ramah siswa SMP
+                    cursorX += segW + 65;
+                    groundCoins.push({
+                        x: cursorX - 32,
+                        y: curGroundY - 76,
+                        r: 13,
+                        taken: false,
+                        phase: qIdx * 1.1
+                    });
+                } else {
+                    cursorX += segW + 30;
+                }
+                qIdx++;
+            }
+
+            platforms.push({ x: cursorX - 30, y: baseY, w: 180, h: soilH, kind: 'ground' });
+            cursorX += 150;
+        }
+
+        // Area Kastil FINISH di ujung perjalanan
+        const endGroundY = baseY - 30;
+        platforms.push({ x: cursorX, y: endGroundY, w: 620, h: soilH + 80, kind: 'ground' });
+
+        castle = {
+            x: cursorX + 210,
+            y: endGroundY - 245,
+            w: 210,
+            h: 245,
+            gateX: cursorX + 140
+        };
+        worldEndX = cursorX + 560;
+    }
+
+    function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastBanner.classList.add('hidden'), 2400);
+    }
+
+    function updateHud() {
+        const done = blocks.filter(b => b.answered).length;
+        document.getElementById('hud-progress').textContent = `${done}/${QUESTIONS.length}`;
+        document.getElementById('hud-coins').textContent = coins;
+        document.getElementById('hud-score').textContent = score;
+
+        const areaIndex = Math.min(4, Math.max(0, Math.floor((player.x - 400) / 1320)));
+        document.getElementById('hud-zone-text').textContent = AREAS[areaIndex].name;
+
+        const nearCastle = player.x >= castle.gateX - 260;
+        if (done < QUESTIONS.length && nearCastle && mode === 'PLAYING') {
+            rescueBar.classList.remove('hidden');
+        } else {
+            rescueBar.classList.add('hidden');
+        }
+    }
+
+    function seekNextUnansweredBlock() {
+        if (mode !== 'PLAYING') return;
+        const target = blocks.find(b => !b.answered);
+        if (!target) {
+            showToast('Semua 15 soal sudah selesai dijawab!');
+            return;
+        }
+        player.x = target.x - 24;
+        player.y = target.y + target.h + 10;
+        player.vx = 0;
+        player.vy = -4;
+        cameraX = Math.max(0, player.x - viewW * 0.35);
+        showToast(`Menuju balok Soal #${target.qData.id}!`);
+        openQuestion(target);
+    }
+
+    function rectOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+        return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+    }
+
+    function openQuestion(block) {
+        if (!block || block.answered || mode !== 'PLAYING') return;
+        mode = 'QUIZ';
+        input.left = false;
+        input.right = false;
+        input.jump = false;
+        input.jumpBuffer = 0;
+        nearbyBlock = null;
+        padOpen.classList.add('hidden');
+        currentBlock = block;
+
+        sound.hitBlock();
+
+        const q = block.qData;
+        document.getElementById('quiz-sense-label').textContent = q.senseLabel;
+        document.getElementById('quiz-num-label').textContent = `SOAL ${q.id} / ${QUESTIONS.length}`;
+        document.getElementById('quiz-question').textContent = q.q;
+
+        const fb = document.getElementById('quiz-feedback');
+        fb.classList.add('hidden');
+        fb.classList.remove('feedback-ok', 'feedback-no');
+
+        const optsWrap = document.getElementById('quiz-options');
+        optsWrap.innerHTML = '';
+
+        const keysLetter = ['A', 'B', 'C', 'D'];
+        q.options.forEach((optText, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'opt-btn';
+            const labelBody = optText.replace(/^[A-D]\.\s*/, '');
+            btn.innerHTML = `<span class="opt-key">${keysLetter[idx]}</span><span>${labelBody}</span>`;
+            btn.addEventListener('click', () => chooseOption(idx));
+            optsWrap.appendChild(btn);
+        });
+
+        quizScreen.classList.remove('hidden');
+    }
+
+    function chooseOption(idx) {
+        if (!currentBlock || currentBlock.answered) return;
+        currentBlock.answered = true;
+
+        const q = currentBlock.qData;
+        const isRight = idx === q.answer;
+        const buttons = document.querySelectorAll('#quiz-options .opt-btn');
+
+        buttons.forEach((b, i) => {
+            b.disabled = true;
+            if (i === q.answer) b.classList.add('opt-correct');
+            else if (i === idx && !isRight) b.classList.add('opt-wrong');
+        });
+
+        const fb = document.getElementById('quiz-feedback');
+        const fbTitle = document.getElementById('feedback-title');
+        const fbText = document.getElementById('feedback-text');
+        fb.classList.remove('hidden');
+
+        if (isRight) {
+            score += 10;
+            coins += 1;
+            correctTotal += 1;
+            streak += 1;
+            sound.correct();
+            spawnCoins(currentBlock.x + currentBlock.w / 2, currentBlock.y);
+
+            fb.classList.add('feedback-ok');
+            fbTitle.textContent = streak >= 3 ? `🔥 BERUNTUN ${streak}X! LUAR BIASA!` : PRAISE[Math.floor(Math.random() * PRAISE.length)];
+            fbText.textContent = `Kamu mendapat +10 poin dan +1 koin. ${q.explain}`;
+        } else {
+            wrongTotal += 1;
+            streak = 0;
+            sound.wrong();
+
+            fb.classList.add('feedback-no');
+            fbTitle.textContent = 'TIDAK APA-APA! AYO BELAJAR DARI INI! 💪';
+            fbText.textContent = `Jawaban benar: ${q.options[q.answer]}. ${q.explain}`;
+        }
+
+        historyLog.push({
+            id: q.id,
+            senseLabel: q.senseLabel,
+            q: q.q,
+            chosen: q.options[idx],
+            correct: q.options[q.answer],
+            isRight: isRight,
+            explain: q.explain
+        });
+
+        updateHud();
+    }
+
+    function closeQuizAndResume() {
+        quizScreen.classList.add('hidden');
+        currentBlock = null;
+        mode = 'PLAYING';
+
+        const done = blocks.filter(b => b.answered).length;
+        if (done === QUESTIONS.length) {
+            showToast('Semua 15 soal terjawab! Ayo menuju kastil FINISH!');
+        }
+    }
+
+    function openResultScreen() {
+        mode = 'WIN';
+        input.left = false;
+        input.right = false;
+        input.jump = false;
+        touchPad.classList.add('hidden');
+
+        sound.win();
+        spawnConfetti();
+
+        const maxScore = QUESTIONS.length * 10;
+        const pct = Math.round((score / maxScore) * 100);
+
+        let kategori = 'TETAP SEMANGAT, AYO BELAJAR LAGI!';
+        if (score >= 130) kategori = 'LUAR BIASA!';
+        else if (score >= 100) kategori = 'SANGAT BAIK!';
+        else if (score >= 70) kategori = 'BAIK!';
+
+        document.getElementById('res-category').textContent = kategori;
+        const nStar = pct >= 85 ? 3 : (pct >= 60 ? 2 : 1);
+        document.getElementById('res-stars').textContent = '⭐'.repeat(nStar) + '✩'.repeat(3 - nStar);
+        document.getElementById('res-score').textContent = `${score}/${maxScore}`;
+        document.getElementById('res-correct').textContent = correctTotal;
+        document.getElementById('res-wrong').textContent = wrongTotal;
+        document.getElementById('res-coins').textContent = coins;
+        document.getElementById('res-percent').textContent = `${pct}%`;
+
+        const listEl = document.getElementById('review-list');
+        listEl.innerHTML = '';
+        historyLog.slice().sort((a, b) => a.id - b.id).forEach(item => {
+            const row = document.createElement('div');
+            row.className = `review-card ${item.isRight ? '' : 'wrong-item'}`;
+            row.innerHTML = `
+                <div style="font-weight:800; color:#1E293B;">${item.isRight ? '✅' : '❌'} Soal ${item.id} • ${item.senseLabel}</div>
+                <div style="color:#334155; margin:3px 0;">${item.q}</div>
+                <div style="font-weight:800; color:${item.isRight ? '#15803D' : '#B91C1C'};">
+                    Jawabanmu: ${item.chosen}${!item.isRight ? ` • Kunci: ${item.correct}` : ''}
+                </div>
+            `;
+            listEl.appendChild(row);
+        });
+
+        document.getElementById('result-summary').classList.remove('hidden');
+        document.getElementById('result-review').classList.add('hidden');
+        resultScreen.classList.remove('hidden');
+    }
+
+    function stepPhysics() {
+        if (mode !== 'PLAYING') return;
+
+        if (input.left) {
+            player.vx = -player.speed;
+            player.dir = -1;
+            player.stepAnim += 0.26;
+        } else if (input.right) {
+            player.vx = player.speed;
+            player.dir = 1;
+            player.stepAnim += 0.26;
+        } else {
+            player.vx *= 0.76;
+            if (Math.abs(player.vx) < 0.2) player.vx = 0;
+            player.stepAnim = 0;
+        }
+
+        if (player.onGround) {
+            player.coyoteTimer = 7;
+        } else if (player.coyoteTimer > 0) {
+            player.coyoteTimer -= 1;
+        }
+
+        if (input.jumpBuffer > 0) {
+            input.jumpBuffer -= 1;
+        }
+
+        if (input.jumpBuffer > 0 && (player.onGround || player.coyoteTimer > 0)) {
+            player.vy = player.jumpVel;
+            player.onGround = false;
+            player.coyoteTimer = 0;
+            input.jumpBuffer = 0;
+            sound.jump();
+        }
+
+        player.vy += GRAVITY;
+        if (player.vy > 15) player.vy = 15;
+
+        // Deteksi balok tanda tanya (?) terdekat untuk tombol aksi dan sentuhan langsung
+        nearbyBlock = null;
+        let bestDist = Infinity;
+
+        for (const b of blocks) {
+            if (!b.answered) {
+                const dx = (b.x + b.w / 2) - (player.x + player.w / 2);
+                const dy = (b.y + b.h / 2) - (player.y + player.h / 2);
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < 110 && dist < bestDist) {
+                    bestDist = dist;
+                    nearbyBlock = b;
+                }
+
+                // Hitbox lega agar melompati atau menyentuh balok selalu membuka soal
+                if (rectOverlap(player.x - 16, player.y - 16, player.w + 32, player.h + 32, b.x - 6, b.y - 6, b.w + 12, b.h + 12)) {
+                    b.bounceY = -10;
+                    openQuestion(b);
+                    return;
+                }
+            }
+            if (b.bounceY < 0) {
+                b.bounceY += 1.4;
+                if (b.bounceY > 0) b.bounceY = 0;
+            }
+        }
+
+        if (nearbyBlock) {
+            padOpen.classList.remove('hidden');
+        } else {
+            padOpen.classList.add('hidden');
+        }
+
+        // Gerak X & tabrakan samping
+        player.x += player.vx;
+        if (player.x < 10) player.x = 10;
+        if (player.x > worldEndX) player.x = worldEndX;
+
+        const solids = [...platforms, ...blocks];
+        for (const s of solids) {
+            if (rectOverlap(player.x, player.y, player.w, player.h, s.x, s.y, s.w, s.h)) {
+                if (player.vx > 0) player.x = s.x - player.w;
+                else if (player.vx < 0) player.x = s.x + s.w;
+                if (s.qData && !s.answered) {
+                    s.bounceY = -10;
+                    openQuestion(s);
+                    return;
+                }
+            }
+        }
+
+        // Gerak Y & tabrakan atas/bawah
+        player.y += player.vy;
+        player.onGround = false;
+
+        for (const s of solids) {
+            if (rectOverlap(player.x, player.y, player.w, player.h, s.x, s.y, s.w, s.h)) {
+                if (player.vy > 0) {
+                    player.y = s.y - player.h;
+                    player.vy = 0;
+                    player.onGround = true;
+                    if (s.qData && !s.answered) {
+                        s.bounceY = -10;
+                        openQuestion(s);
+                        return;
+                    }
+                    if (s.kind === 'ground') {
+                        player.safeX = player.x;
+                        player.safeY = player.y;
+                    }
+                } else if (player.vy < 0) {
+                    player.y = s.y + s.h;
+                    player.vy = 1.5;
+                    if (s.qData && !s.answered) {
+                        s.bounceY = -10;
+                        openQuestion(s);
+                        return;
+                    }
+                }
+            }
+        }
+
+        // Ambil koin di jalur
+        for (const c of groundCoins) {
+            if (!c.taken && rectOverlap(player.x, player.y, player.w, player.h, c.x - c.r, c.y - c.r, c.r * 2, c.r * 2)) {
+                c.taken = true;
+                coins += 1;
+                sound.coin();
+                spawnCoins(c.x, c.y);
+                updateHud();
+            }
+        }
+
+        // Kembali ke pijakan aman jika jatuh ke jurang
+        if (player.y > viewH + 70) {
+            player.x = player.safeX;
+            player.y = player.safeY - 16;
+            player.vx = 0;
+            player.vy = 0;
+            showToast('Kembali ke pijakan aman! Ayo lanjutkan.');
+        }
+
+        // Cek Kastil FINISH
+        if (rectOverlap(player.x, player.y, player.w, player.h, castle.gateX, castle.y, castle.w + 40, castle.h)) {
+            const done = blocks.filter(b => b.answered).length;
+            if (done >= QUESTIONS.length) {
+                openResultScreen();
+            } else {
+                const leftQ = QUESTIONS.length - done;
+                showToast(`Masih ada ${leftQ} balok (?) yang belum dijawab!`);
+            }
+        }
+
+        const targetCam = player.x - viewW * 0.34;
+        cameraX += (targetCam - cameraX) * 0.12;
+        if (cameraX < 0) cameraX = 0;
+        const maxCam = Math.max(0, worldEndX - viewW);
+        if (cameraX > maxCam) cameraX = maxCam;
+
+        updateHud();
+    }
+
+    // Visualisasi Organ Indra di atas balok '?'
+    function drawOrganIcon(cx, cy, sense, active) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        if (!active) ctx.globalAlpha = 0.65;
+
+        // Percikan kecil di sisi ikon
+        if (active) {
+            ctx.strokeStyle = '#FACC15';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(-24, -14); ctx.lineTo(-30, -20);
+            ctx.moveTo(24, -14); ctx.lineTo(30, -20);
+            ctx.stroke();
+        }
+
+        if (sense === 'eye') {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = '#3F1D07';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 21, 13, 0, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#5C3A21';
+            ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0F172A';
+            ctx.beginPath(); ctx.arc(0, 0, 4.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath(); ctx.arc(-2.5, -2.5, 2, 0, Math.PI * 2); ctx.fill();
+        } else if (sense === 'ear') {
+            ctx.fillStyle = '#F7C59F';
+            ctx.strokeStyle = '#3F1D07';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 12, 18, 0.1, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(1, 0, 6, 0.3, Math.PI * 1.6);
+            ctx.stroke();
+        } else if (sense === 'nose') {
+            ctx.fillStyle = '#F7C59F';
+            ctx.strokeStyle = '#3F1D07';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -16);
+            ctx.quadraticCurveTo(10, 4, 14, 12);
+            ctx.quadraticCurveTo(0, 17, -14, 12);
+            ctx.quadraticCurveTo(-10, 4, 0, -16);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#7C2D12';
+            ctx.beginPath();
+            ctx.ellipse(-6, 10, 2.5, 1.5, -0.3, 0, Math.PI * 2);
+            ctx.ellipse(6, 10, 2.5, 1.5, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (sense === 'tongue') {
+            ctx.fillStyle = '#E08E79';
+            ctx.strokeStyle = '#3F1D07';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(0, -4, 18, 10, 0, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#FB7185';
+            ctx.beginPath();
+            ctx.roundRect(-8, -2, 16, 18, [2, 2, 10, 10]);
+            ctx.fill(); ctx.stroke();
+        } else {
+            ctx.fillStyle = '#F7C59F';
+            ctx.strokeStyle = '#3F1D07';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(-12, -4, 24, 20, 7);
+            ctx.fill(); ctx.stroke();
+            for (let f = -11; f <= 9; f += 5) {
+                ctx.beginPath();
+                ctx.roundRect(f, -16, 4.2, 14, 2);
+                ctx.fill(); ctx.stroke();
+            }
+        }
+        ctx.restore();
+    }
+
+    function drawScene() {
+        tick += 1;
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        // Langit
+        const sky = ctx.createLinearGradient(0, 0, 0, viewH);
+        sky.addColorStop(0, '#2784E5');
+        sky.addColorStop(0.68, '#73C5FF');
+        sky.addColorStop(1, '#C3E8FF');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Matahari tersenyum
+        {
+            const sx = viewW - 70, sy = 190;
+            const g = ctx.createRadialGradient(sx, sy, 10, sx, sy, 90);
+            g.addColorStop(0, 'rgba(255,240,150,0.95)');
+            g.addColorStop(1, 'rgba(255,240,150,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(sx, sy, 90, 0, 7); ctx.fill();
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(tick * 0.004);
+            ctx.fillStyle = 'rgba(255,236,120,0.6)';
+            for (let i = 0; i < 12; i++) {
+                ctx.rotate(Math.PI / 6);
+                ctx.beginPath(); ctx.moveTo(34, -6); ctx.lineTo(62, 0); ctx.lineTo(34, 6); ctx.fill();
+            }
+            ctx.restore();
+            ctx.fillStyle = '#FFD93B';
+            ctx.beginPath(); ctx.arc(sx, sy, 30, 0, 7); ctx.fill();
+            ctx.fillStyle = '#5C2B0C';
+            ctx.beginPath(); ctx.arc(sx - 9, sy - 4, 3, 0, 7); ctx.arc(sx + 9, sy - 4, 3, 0, 7); ctx.fill();
+            ctx.strokeStyle = '#5C2B0C'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(sx, sy + 2, 10, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+            ctx.fillStyle = 'rgba(244,114,182,0.55)';
+            ctx.beginPath(); ctx.arc(sx - 17, sy + 6, 5, 0, 7); ctx.arc(sx + 17, sy + 6, 5, 0, 7); ctx.fill();
+        }
+
+        // Awan
+        clouds.forEach(c => {
+            const span = viewW + 260;
+            const sx = (((c.x - cameraX * c.parallax) % span) + span) % span - 130;
+            ctx.save();
+            ctx.translate(sx, c.y);
+            ctx.scale(c.scale, c.scale);
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            ctx.beginPath();
+            ctx.arc(0, 0, 26, 0, Math.PI * 2);
+            ctx.arc(24, -9, 32, 0, Math.PI * 2);
+            ctx.arc(52, -3, 27, 0, Math.PI * 2);
+            ctx.arc(74, 6, 20, 0, Math.PI * 2);
+            ctx.arc(-22, 7, 19, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        });
+
+        // Bukit Hijau
+        const hillBase = groundBaseline() + 30;
+        hills.forEach(h => {
+            const sx = h.x - cameraX * 0.42;
+            if (sx + h.w < -80 || sx > viewW + 80) return;
+            ctx.fillStyle = h.color;
+            ctx.beginPath();
+            ctx.roundRect(sx, hillBase - h.h, h.w, h.h + 140, [h.w / 2, h.w / 2, 0, 0]);
+            ctx.fill();
+        });
+
+        // Kupu-kupu beterbangan
+        for (let i = 0; i < 5; i++) {
+            const span = viewW + 80;
+            const bx = (((i * 230 - cameraX * 0.6 + Math.sin(tick * 0.03 + i) * 30) % span) + span) % span - 40;
+            const by = groundBaseline() - 90 - i * 38 + Math.sin(tick * 0.05 + i * 2) * 18;
+            const flap = Math.abs(Math.sin(tick * 0.25 + i)) * 7 + 2;
+            ctx.fillStyle = ['#F472B6', '#A78BFA', '#FB923C', '#34D399', '#60A5FA'][i];
+            ctx.beginPath();
+            ctx.ellipse(bx - 4, by, flap, 7, -0.4, 0, 7);
+            ctx.ellipse(bx + 4, by, flap, 7, 0.4, 0, 7);
+            ctx.fill();
+            ctx.fillStyle = '#3B2A1A';
+            ctx.fillRect(bx - 1, by - 5, 2, 10);
+        }
+
+        // Penanda Area
+        areaMarkers.forEach(m => {
+            const sx = m.x - cameraX;
+            if (sx < -220 || sx > viewW + 220) return;
+            ctx.fillStyle = '#8B4513';
+            ctx.fillRect(sx + 46, m.y - 54, 8, 54);
+            ctx.fillStyle = '#FEF3C7';
+            ctx.strokeStyle = '#5C2B0C';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(sx, m.y - 96, 108, 44, 10);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#78350F';
+            ctx.font = 'bold 12px Fredoka, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(m.label, sx + 54, m.y - 78);
+            ctx.font = 'bold 10px Nunito, sans-serif';
+            ctx.fillText(m.sub, sx + 54, m.y - 61);
+        });
+
+        // Kastil FINISH
+        const csx = castle.x - cameraX;
+        if (csx + castle.w > -120 && csx < viewW + 120) {
+            const csy = castle.y;
+            // Badan kastil putih
+            ctx.fillStyle = '#F8FAFC';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 3;
+            ctx.fillRect(csx + 25, csy + 75, 160, 170);
+            ctx.strokeRect(csx + 25, csy + 75, 160, 170);
+
+            // Menara kiri & kanan
+            ctx.fillRect(csx + 10, csy + 45, 48, 200);
+            ctx.strokeRect(csx + 10, csy + 45, 48, 200);
+            ctx.fillRect(csx + 152, csy + 45, 48, 200);
+            ctx.strokeRect(csx + 152, csy + 45, 48, 200);
+
+            // Atap merah
+            ctx.fillStyle = '#EF4444';
+            ctx.beginPath();
+            ctx.moveTo(csx + 4, csy + 45);
+            ctx.lineTo(csx + 34, csy - 10);
+            ctx.lineTo(csx + 64, csy + 45);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(csx + 146, csy + 45);
+            ctx.lineTo(csx + 176, csy - 10);
+            ctx.lineTo(csx + 206, csy + 45);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // Pintu gerbang kastil
+            ctx.fillStyle = '#7C2D12';
+            ctx.beginPath();
+            ctx.roundRect(csx + 82, csy + 175, 46, 70, [24, 24, 0, 0]);
+            ctx.fill(); ctx.stroke();
+
+            // Plang FINISH
+            ctx.fillStyle = '#D97706';
+            ctx.strokeStyle = '#451A03';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(csx + 52, csy + 112, 106, 40, 8);
+            ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = 'bold 20px Fredoka, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('FINISH', csx + 105, csy + 132);
+        }
+
+        // Platform Tanah & Bata
+        platforms.forEach(p => {
+            const sx = p.x - cameraX;
+            if (sx + p.w < -40 || sx > viewW + 40) return;
+
+            if (p.kind === 'ground') {
+                const dirt = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
+                dirt.addColorStop(0, '#C87632');
+                dirt.addColorStop(1, '#8C4819');
+                ctx.fillStyle = dirt;
+                ctx.fillRect(sx, p.y + 14, p.w, p.h);
+
+                ctx.fillStyle = '#15803D';
+                ctx.fillRect(sx, p.y, p.w, 22);
+                ctx.fillStyle = '#4ADE80';
+                ctx.fillRect(sx, p.y, p.w, 13);
+
+                ctx.strokeStyle = '#3F2305';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(sx, p.y, p.w, p.h);
+            } else {
+                ctx.fillStyle = '#B85A26';
+                ctx.strokeStyle = '#4A2107';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(sx, p.y, p.w, p.h, 6);
+                ctx.fill(); ctx.stroke();
+            }
+        });
+
+        // Balok Tanda Tanya "?" + Ikon Organ
+        blocks.forEach(b => {
+            const sx = b.x - cameraX;
+            const sy = b.y + b.bounceY;
+            if (sx + b.w < -70 || sx > viewW + 70) return;
+
+            if (!b.answered) {
+                const g = ctx.createLinearGradient(sx, sy, sx, sy + b.h);
+                g.addColorStop(0, '#FEF08A');
+                g.addColorStop(0.55, '#F59E0B');
+                g.addColorStop(1, '#D97706');
+                ctx.fillStyle = g;
+            } else {
+                ctx.fillStyle = '#92400E';
+            }
+            ctx.strokeStyle = '#4A2107';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(sx, sy, b.w, b.h, 8);
+            ctx.fill(); ctx.stroke();
+
+            ctx.font = 'bold 27px Fredoka, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            if (!b.answered) {
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#78350F';
+                ctx.strokeText('?', sx + b.w / 2, sy + b.h / 2 + 2);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillText('?', sx + b.w / 2, sy + b.h / 2 + 2);
+            } else {
+                ctx.fillStyle = '#4ADE80';
+                ctx.fillText('✔', sx + b.w / 2, sy + b.h / 2 + 1);
+            }
+
+            const bob = Math.sin(tick * 0.06 + b.qData.id) * 3.5;
+            drawOrganIcon(sx + b.w / 2, sy - 34 + bob, b.qData.sense, !b.answered);
+
+            // Indikator panah kecil di atas ikon organ untuk balok yang belum terjawab
+            if (!b.answered) {
+                const arrowY = sy - 64 + Math.sin(tick * 0.1 + b.qData.id) * 4;
+                ctx.fillStyle = '#FACC15';
+                ctx.strokeStyle = '#78350F';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(sx + b.w / 2 - 7, arrowY);
+                ctx.lineTo(sx + b.w / 2 + 7, arrowY);
+                ctx.lineTo(sx + b.w / 2, arrowY + 8);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+        });
+
+        // Koin Emas
+        groundCoins.forEach(c => {
+            if (c.taken) return;
+            const sx = c.x - cameraX;
+            const sy = c.y + Math.sin(tick * 0.08 + c.phase) * 4;
+            if (sx < -30 || sx > viewW + 30) return;
+            ctx.fillStyle = '#FACC15';
+            ctx.strokeStyle = '#854D0E';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.ellipse(sx, sy, 10, 14, 0, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+        });
+
+        // Karakter Utama (Siswi SMP Berhijab)
+        if (mode !== 'MENU') {
+            const psx = player.x - cameraX;
+            const psy = player.y;
+            ctx.save();
+            ctx.translate(psx + player.w / 2, psy + player.h / 2);
+            ctx.scale(player.dir, 1);
+
+            const swing = player.onGround ? Math.sin(player.stepAnim) * 9 : 8;
+            ctx.strokeStyle = '#0F172A';
+            ctx.lineWidth = 2.2;
+
+            // Sepatu
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.roundRect(-10 + swing * 0.4, 23, 12, 8, 3);
+            ctx.roundRect(0 - swing * 0.4, 23, 12, 8, 3);
+            ctx.fill(); ctx.stroke();
+
+            // Rok hitam
+            ctx.fillStyle = '#1E293B';
+            ctx.beginPath();
+            ctx.moveTo(-11, 3); ctx.lineTo(11, 3); ctx.lineTo(14, 24); ctx.lineTo(-14, 24);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            // Baju putih
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.roundRect(-11, -12, 22, 17, 4);
+            ctx.fill(); ctx.stroke();
+
+            // Hijab
+            ctx.fillStyle = '#F8FAFC';
+            ctx.beginPath();
+            ctx.arc(0, -20, 15, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+
+            // Wajah
+            ctx.fillStyle = '#FDE2C4';
+            ctx.beginPath();
+            ctx.ellipse(2, -20, 10.5, 11.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Mata & senyum
+            ctx.fillStyle = '#0F172A';
+            ctx.beginPath(); ctx.arc(6, -21, 2, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#B91C1C';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.arc(6, -16.5, 2.8, 0.1, Math.PI * 0.85);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // Partikel koin & konfeti
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.25;
+            p.life -= 1;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x - cameraX, p.y, 5, 0, Math.PI * 2);
+            ctx.fill();
+            if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        confetti.forEach(cf => {
+            cf.x += cf.vx;
+            cf.y += cf.vy;
+            cf.rot += 0.08;
+            if (cf.y > viewH + 15) cf.y = -15;
+            ctx.save();
+            ctx.translate(cf.x, cf.y);
+            ctx.rotate(cf.rot);
+            ctx.fillStyle = cf.color;
+            ctx.fillRect(-cf.size / 2, -cf.size / 2, cf.size, cf.size * 0.6);
+            ctx.restore();
+        });
+    }
+
+    function spawnCoins(x, y) {
+        const pal = ['#FDE047', '#F59E0B', '#F472B6', '#60A5FA', '#4ADE80', '#A78BFA'];
+        for (let i = 0; i < 26; i++) {
+            particles.push({
+                x, y,
+                vx: (Math.random() - 0.5) * 8,
+                vy: -3 - Math.random() * 6,
+                life: 50,
+                color: pal[i % pal.length]
+            });
+        }
+    }
+
+    function spawnConfetti() {
+        const pal = ['#EF4444', '#F59E0B', '#10B981', '#3B82F6', '#EC4899'];
+        confetti = [];
+        for (let i = 0; i < 75; i++) {
+            confetti.push({
+                x: Math.random() * viewW,
+                y: -20 - Math.random() * 240,
+                vx: (Math.random() - 0.5) * 2.5,
+                vy: 2 + Math.random() * 3.5,
+                size: 6 + Math.random() * 5,
+                color: pal[i % pal.length],
+                rot: Math.random() * Math.PI
+            });
+        }
+    }
+
+    // Kontrol Permainan
+    function startGame() {
+        sound.ensureCtx();
+        streak = 0;
+        score = 0;
+        coins = 0;
+        correctTotal = 0;
+        wrongTotal = 0;
+        historyLog = [];
+        currentBlock = null;
+        input.left = false;
+        input.right = false;
+        input.jump = false;
+
+        buildLevel();
+        updateHud();
+
+        startScreen.classList.add('hidden');
+        rulesScreen.classList.add('hidden');
+        quizScreen.classList.add('hidden');
+        pauseScreen.classList.add('hidden');
+        resultScreen.classList.add('hidden');
+
+        topHud.classList.remove('hidden');
+        touchPad.classList.remove('hidden');
+        mode = 'PLAYING';
+        showToast('Ayo jelajahi 5 area dan buka semua balok (?)!');
+    }
+
+    function backToMenu() {
+        mode = 'MENU';
+        input.left = false;
+        input.right = false;
+        input.jump = false;
+        topHud.classList.add('hidden');
+        touchPad.classList.add('hidden');
+        rulesScreen.classList.add('hidden');
+        quizScreen.classList.add('hidden');
+        pauseScreen.classList.add('hidden');
+        resultScreen.classList.add('hidden');
+        startScreen.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-start').addEventListener('click', startGame);
+    document.getElementById('btn-rules').addEventListener('click', () => rulesScreen.classList.remove('hidden'));
+    document.getElementById('btn-close-rules').addEventListener('click', () => rulesScreen.classList.add('hidden'));
+    document.getElementById('btn-next-after-quiz').addEventListener('click', closeQuizAndResume);
+    document.getElementById('btn-seek-unanswered').addEventListener('click', seekNextUnansweredBlock);
+
+    padOpen.addEventListener('click', () => {
+        if (mode === 'PLAYING') {
+            const target = nearbyBlock || blocks.find(b => !b.answered);
+            if (target) {
+                target.bounceY = -10;
+                openQuestion(target);
+            }
+        }
+    });
+
+    document.getElementById('btn-mute').addEventListener('click', (e) => {
+        sound.muted = !sound.muted;
+        e.currentTarget.textContent = sound.muted ? '🔇' : '🔊';
+    });
+
+    document.getElementById('btn-pause').addEventListener('click', () => {
+        if (mode !== 'PLAYING') return;
+        mode = 'PAUSED';
+        const done = blocks.filter(b => b.answered).length;
+        document.getElementById('pause-prog').textContent = `${done}/${QUESTIONS.length}`;
+        document.getElementById('pause-pts').textContent = score;
+        pauseScreen.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-resume').addEventListener('click', () => {
+        pauseScreen.classList.add('hidden');
+        mode = 'PLAYING';
+    });
+    document.getElementById('btn-pause-rules').addEventListener('click', () => rulesScreen.classList.remove('hidden'));
+    document.getElementById('btn-pause-restart').addEventListener('click', startGame);
+    document.getElementById('btn-pause-menu').addEventListener('click', backToMenu);
+
+    document.getElementById('btn-show-review').addEventListener('click', () => {
+        document.getElementById('result-summary').classList.add('hidden');
+        document.getElementById('result-review').classList.remove('hidden');
+    });
+    document.getElementById('btn-back-summary').addEventListener('click', () => {
+        document.getElementById('result-review').classList.add('hidden');
+        document.getElementById('result-summary').classList.remove('hidden');
+    });
+    document.getElementById('btn-play-again').addEventListener('click', startGame);
+    document.getElementById('btn-go-menu').addEventListener('click', backToMenu);
+
+    // Keyboard
+    window.addEventListener('keydown', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = true;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = true;
+        if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') {
+            if (!input.jump) input.jumpBuffer = 8;
+            input.jump = true;
+            if (mode === 'PLAYING') e.preventDefault();
+        }
+        if ((e.code === 'KeyE' || e.code === 'Enter') && mode === 'PLAYING') {
+            const target = nearbyBlock || blocks.find(b => !b.answered && Math.abs(b.x - player.x) < 180);
+            if (target) {
+                target.bounceY = -10;
+                openQuestion(target);
+            }
+        }
+    });
+
+    window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.left = false;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') input.right = false;
+        if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Space') input.jump = false;
+    });
+
+    // Tombol Sentuh / Klik Layar
+    function bindPadButton(id, keyName) {
+        const el = document.getElementById(id);
+        const down = (ev) => {
+            ev.preventDefault();
+            if (keyName === 'jump' && !input[keyName]) {
+                input.jumpBuffer = 8;
+            }
+            input[keyName] = true;
+            el.classList.add('is-down');
+        };
+        const up = (ev) => {
+            ev.preventDefault();
+            input[keyName] = false;
+            el.classList.remove('is-down');
+        };
+        el.addEventListener('pointerdown', down);
+        el.addEventListener('pointerup', up);
+        el.addEventListener('pointerleave', up);
+        el.addEventListener('pointercancel', up);
+    }
+
+    bindPadButton('pad-left', 'left');
+    bindPadButton('pad-right', 'right');
+    bindPadButton('pad-jump', 'jump');
+
+    // Klik/ketuk langsung balok '?' di canvas
+    canvas.addEventListener('pointerdown', (e) => {
+        if (mode !== 'PLAYING') return;
+        const rect = canvas.getBoundingClientRect();
+        const wx = (e.clientX - rect.left) / viewScale + cameraX;
+        const wy = (e.clientY - rect.top) / viewScale;
+
+        for (const b of blocks) {
+            if (!b.answered && wx >= b.x - 22 && wx <= b.x + b.w + 22 && wy >= b.y - 72 && wy <= b.y + b.h + 22) {
+                b.bounceY = -10;
+                openQuestion(b);
+                return;
+            }
+        }
+    });
+
+    // Musik latar ceria (mengikuti tombol suara)
+    const MELODY = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1047, 988, 784, 659, 587];
+    let melIdx = 0;
+    setInterval(() => {
+        if (!sound.ctx || sound.muted || mode !== 'PLAYING') return;
+        const f = MELODY[melIdx++ % MELODY.length];
+        sound.tone(f, 'triangle', 0.32, 0, 0.035);
+        if (melIdx % 4 === 1) sound.tone(f / 2, 'sine', 0.5, 0, 0.04);
+    }, 340);
+
+    // Loop Utama
+    buildLevel();
+    function loop() {
+        try {
+            stepPhysics();
+            drawScene();
+        } catch (err) {
+            console.error(err);
+        }
+        requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
